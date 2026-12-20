@@ -23,3 +23,9 @@ define('SMTP_FROM_NAME', 'Tasks');     // From name seen in emails
 // HMAC key for remember me tokens (REQUIRED for persistent login).
 // Set to a long random string, e.g., bin2hex(random_bytes(32)).
 define('REMEMBER_TOKEN_KEY', '');
+
+// Where activity.log and emails.log are written. Optional: by default they go
+// to ~/deploy/<web root name>.logs (the "deploy" folder beside the web root),
+// never inside the web root, so they cannot be read over the web. Uncomment to
+// choose another folder outside the web root.
+// define('LOG_DIR', '/home/USER/deploy/tasks.hackleyclubz.org.logs');

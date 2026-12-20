@@ -11,6 +11,21 @@ if (session_status() === PHP_SESSION_NONE) {
 // Bootstrap UserContext from session
 UserContext::bootstrapFromSession();
 
+// Folder for the application's own log files (activity.log, emails.log).
+// It is deliberately OUTSIDE the web root so the files can never be fetched by
+// URL. By default it sits in the "deploy" folder beside the web root:
+//   ~/tasks.hackleyclubz.org/              (web root, a copy of www/)
+//   ~/deploy/tasks.hackleyclubz.org.logs/  (logs)
+// Being outside the web root also means a deploy that replaces the web root
+// leaves the logs alone. Define LOG_DIR in config.local.php to put them
+// somewhere else. No trailing slash.
+function app_log_dir(): string {
+    if (defined('LOG_DIR') && is_string(LOG_DIR) && LOG_DIR !== '') {
+        return rtrim(LOG_DIR, '/');
+    }
+    return dirname(__DIR__) . '/deploy/' . basename(__DIR__) . '.logs';
+}
+
 // Database connection. Unit tests inject a connection to a test database via
 // set_pdo_for_testing(); everything (including the lib classes) flows through here.
 function set_pdo_for_testing(?PDO $override): void {

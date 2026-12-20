@@ -71,9 +71,9 @@ final class EmailLog {
 
     // Append to file as JSON line (best effort)
     try {
-      $logDir = dirname(__DIR__) . '/logs';
+      $logDir = app_log_dir();   // outside the web root; see config.php
       if (!is_dir($logDir)) {
-        @mkdir($logDir, 0775, true);
+        @mkdir($logDir, 0750, true);
       }
       $logPath = $logDir . '/emails.log';
 

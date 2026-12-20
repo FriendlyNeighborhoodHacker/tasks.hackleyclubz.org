@@ -5,7 +5,8 @@ config.local.demo.php
 # ===== RSA keys for JWT signing =====
 keys/
 
-# ===== Application logs =====
+# ===== Application logs (written to deploy/<web root>.logs; www/logs/ is the old place) =====
+/deploy/
 www/logs/
 *.log
 
