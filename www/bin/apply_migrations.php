@@ -1,9 +1,17 @@
 <?php
-// Applies any pending files from www/db_migrations/ to the configured
-// database, in order, skipping ones already applied (detected by a sentinel
-// table/column each migration creates). Run on the server after a git pull:
+// Applies any pending files from db_migrations/ to the configured database, in
+// order, skipping ones already applied (detected by a sentinel table/column
+// each migration creates). Run on the server after a deploy:
 //
-//   php www/bin/apply_migrations.php [--dry-run] [--skip-backup]
+//   php ~/tasks.hackleyclubz.org/bin/apply_migrations.php [--dry-run] [--skip-backup]
+//
+// db_migrations/ and schema.sql live at the top of the repository, NOT under
+// www/, so they are never part of the web root and cannot be fetched by URL.
+// This script finds the migrations in the first of these that exists:
+//   1. MIGRATIONS_DIR, if config.local.php defines it
+//   2. ../../db_migrations        (running from a full checkout: www/bin/)
+//   3. ~/deploy/<web root name>/db_migrations   (running from the deployed web
+//      root, with the checkout in the deploy folder beside it)
 //
 // Before changing anything it writes a full mysqldump backup to
 // db_backups/<dbname>-<timestamp>.sql at the project root.
@@ -21,7 +29,25 @@ $options = getopt('', ['dry-run', 'skip-backup']);
 $dryRun = array_key_exists('dry-run', $options);
 $skipBackup = array_key_exists('skip-backup', $options);
 
-$migrationsDir = realpath(__DIR__ . '/../db_migrations');
+$webRoot = dirname(__DIR__);
+$candidates = [];
+if (defined('MIGRATIONS_DIR') && is_string(MIGRATIONS_DIR) && MIGRATIONS_DIR !== '') {
+    $candidates[] = MIGRATIONS_DIR;
+}
+$candidates[] = dirname($webRoot) . '/db_migrations';
+$candidates[] = dirname($webRoot) . '/deploy/' . basename($webRoot) . '/db_migrations';
+$migrationsDir = false;
+foreach ($candidates as $candidate) {
+    if (is_dir($candidate)) {
+        $migrationsDir = realpath($candidate);
+        break;
+    }
+}
+if ($migrationsDir === false) {
+    fwrite(STDERR, "Cannot find the db_migrations folder. Looked in:\n  " . implode("\n  ", $candidates)
+        . "\nDefine MIGRATIONS_DIR in config.local.php to say where the checkout's db_migrations folder is.\n");
+    exit(1);
+}
 
 // Each migration and the schema state that proves it was applied: a
 // table/column the migration creates, or 'no-column' for one it removes.

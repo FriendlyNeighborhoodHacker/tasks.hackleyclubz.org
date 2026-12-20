@@ -29,3 +29,8 @@ define('REMEMBER_TOKEN_KEY', '');
 // never inside the web root, so they cannot be read over the web. Uncomment to
 // choose another folder outside the web root.
 // define('LOG_DIR', '/home/USER/deploy/tasks.hackleyclubz.org.logs');
+
+// Where bin/apply_migrations.php finds the migration files. They live in the
+// repository's top-level db_migrations/ folder, outside the web root. Optional:
+// only needed when the checkout is not at ~/deploy/<web root name>/.
+// define('MIGRATIONS_DIR', '/home/USER/deploy/tasks.hackleyclubz.org/db_migrations');

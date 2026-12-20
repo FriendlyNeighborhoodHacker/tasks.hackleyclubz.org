@@ -1,6 +1,8 @@
 # Database Migrations
 
-This directory contains database migration files for the RAG application.
+This directory contains database migration files for the Tasks application.
+It sits at the top of the repository, outside `www/`, so it is never served by
+the web server. Apply pending files with `php www/bin/apply_migrations.php`.
 
 ## Migration File Naming Convention
 
